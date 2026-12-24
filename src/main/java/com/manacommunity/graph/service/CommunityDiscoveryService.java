@@ -55,6 +55,42 @@ public class CommunityDiscoveryService {
                 .build();
     }
 
+    public SmartSearchResultDto searchInterCommunity(String query) {
+        if (query == null || query.isBlank()) {
+            return SmartSearchResultDto.builder()
+                    .query("")
+                    .totalMatches(0L)
+                    .professionals(List.of())
+                    .recommendedItems(List.of())
+                    .summaryText("Enter a skill or profession to discover across communities")
+                    .build();
+        }
+        String cleanQuery = query.trim();
+        List<GraphRelationship> rels = relationshipRepository.searchInterCommunityByTargetNameAndVisibilities(
+                RelationshipType.HAS_SKILL,
+                List.of(com.manacommunity.graph.enums.GraphVisibility.PUBLIC),
+                cleanQuery);
+
+        List<CommunityProfessionalDto> professionals = rels.stream()
+                .map(r -> CommunityProfessionalDto.builder()
+                        .userId(r.getSourceId())
+                        .name(r.getSourceName())
+                        .profession("Community #" + r.getCommunityId())
+                        .skills(r.getTargetName() != null ? List.of(r.getTargetName()) : List.of())
+                        .verifiedCommunityMember(true)
+                        .build())
+                .toList();
+
+        return SmartSearchResultDto.builder()
+                .query(cleanQuery)
+                .entityType(GraphEntityType.SKILL)
+                .totalMatches((long) professionals.size())
+                .professionals(professionals)
+                .recommendedItems(List.of())
+                .summaryText(professionals.size() + " public members found across the network matching '" + cleanQuery + "'")
+                .build();
+    }
+
     public List<CommunityTrendDto> getTopSkills(Long communityId) {
         List<Object[]> list = relationshipRepository.countRelationshipsGroupedByTargetName(
                 communityId, RelationshipType.HAS_SKILL);

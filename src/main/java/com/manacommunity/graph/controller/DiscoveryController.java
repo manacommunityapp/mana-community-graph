@@ -26,6 +26,11 @@ public class DiscoveryController {
         return ResponseEntity.ok(discoveryService.searchCommunity(principal.getId(), communityId, q));
     }
 
+    @GetMapping("/inter-community")
+    public ResponseEntity<SmartSearchResultDto> searchInterCommunity(@RequestParam String q) {
+        return ResponseEntity.ok(discoveryService.searchInterCommunity(q));
+    }
+
     @GetMapping("/skills")
     public ResponseEntity<List<CommunityTrendDto>> getTopSkills(
             @AuthenticationPrincipal UserPrincipal principal) {
