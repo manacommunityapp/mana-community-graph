@@ -1,5 +1,6 @@
 package com.manacommunity.graph.controller;
 
+import com.manacommunity.common.security.TenantAccessGuard;
 import com.manacommunity.common.user.security.UserPrincipal;
 import com.manacommunity.graph.dto.OmniSearchResponseDto;
 import com.manacommunity.graph.service.OmniSearchService;
@@ -20,10 +21,8 @@ public class OmniSearchController {
             @RequestParam String q,
             @RequestParam(required = false, defaultValue = "6") Integer limit,
             @AuthenticationPrincipal UserPrincipal principal) {
-        Long communityId = (principal != null && principal.getAppUser() != null && principal.getAppUser().getCommunity() != null)
-                ? principal.getAppUser().getCommunity().getId()
-                : 1L;
-        Long userId = (principal != null) ? principal.getId() : 1L;
+        Long userId = TenantAccessGuard.userId(principal);
+        Long communityId = TenantAccessGuard.ownCommunityId(principal);
 
         return ResponseEntity.ok(omniSearchService.performOmniSearch(userId, communityId, q, limit));
     }

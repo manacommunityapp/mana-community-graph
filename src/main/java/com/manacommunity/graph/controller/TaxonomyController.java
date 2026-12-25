@@ -6,6 +6,7 @@ import com.manacommunity.graph.service.TaxonomyService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -24,6 +25,7 @@ public class TaxonomyController {
     }
 
     @PostMapping
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','ADMIN','COMMUNITY_ADMIN')")
     public ResponseEntity<GraphNodeTaxonomyDto> createTaxonomy(
             @RequestBody GraphNodeTaxonomyDto req) {
         return ResponseEntity.status(HttpStatus.CREATED).body(taxonomyService.createTaxonomy(req));

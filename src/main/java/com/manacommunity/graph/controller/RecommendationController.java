@@ -1,5 +1,6 @@
 package com.manacommunity.graph.controller;
 
+import com.manacommunity.common.security.TenantAccessGuard;
 import com.manacommunity.common.user.security.UserPrincipal;
 import com.manacommunity.graph.dto.CommunityProfessionalDto;
 import com.manacommunity.graph.dto.PersonalizedFeedResponse;
@@ -22,11 +23,7 @@ public class RecommendationController {
     @GetMapping({"", "/", "/feed", "/discover", "/all"})
     public ResponseEntity<PersonalizedFeedResponse> getPersonalizedFeed(
             @AuthenticationPrincipal UserPrincipal principal) {
-        Long communityId = principal != null && principal.getAppUser() != null && principal.getAppUser().getCommunity() != null
-                ? principal.getAppUser().getCommunity().getId()
-                : 1L;
-        Long userId = principal != null ? principal.getId() : 1L;
-        return ResponseEntity.ok(recommendationService.getPersonalizedFeed(userId, communityId));
+        return ResponseEntity.ok(recommendationService.getPersonalizedFeed(getUserId(principal), getCommunityId(principal)));
     }
 
     @GetMapping("/sports")
@@ -73,12 +70,10 @@ public class RecommendationController {
     }
 
     private Long getUserId(UserPrincipal principal) {
-        return principal != null ? principal.getId() : 1L;
+        return TenantAccessGuard.userId(principal);
     }
 
     private Long getCommunityId(UserPrincipal principal) {
-        return principal != null && principal.getAppUser() != null && principal.getAppUser().getCommunity() != null
-                ? principal.getAppUser().getCommunity().getId()
-                : 1L;
+        return TenantAccessGuard.ownCommunityId(principal);
     }
 }
